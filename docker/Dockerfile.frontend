@@ -1,0 +1,35 @@
+# Stage 1: Build
+FROM node:20-alpine AS builder
+
+WORKDIR /app
+
+COPY package*.json ./
+RUN npm install
+
+COPY tsconfig.json next.config.* postcss.config.js tailwind.config.ts ./
+COPY public ./public
+COPY src ./src
+
+RUN npm run build
+
+# Stage 2: Production
+FROM node:20-alpine
+
+WORKDIR /app
+
+RUN addgroup --system --gid 1001 nodejs && \
+    adduser --system --uid 1001 nextuser
+
+COPY --from=builder --chown=nextuser:nodejs /app/.next ./.next
+COPY --from=builder --chown=nextuser:nodejs /app/public ./public
+COPY --from=builder --chown=nextuser:nodejs /app/package*.json ./
+COPY --from=builder --chown=nextuser:nodejs /app/node_modules ./node_modules
+COPY --from=builder --chown=nextuser:nodejs /app/next.config.* ./
+
+EXPOSE 3000
+
+ENV NODE_ENV=production
+
+USER nextuser
+
+CMD ["npx", "next", "start"]
