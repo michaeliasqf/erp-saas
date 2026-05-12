@@ -10,7 +10,6 @@ export const createProductSchema = z.object({
   unit: z.string().optional().default("unit"),
   minStock: z.coerce.number().int().min(0).optional().default(0),
   currentStock: z.coerce.number().int().min(0).optional().default(0),
-  companyId: z.string().uuid("Invalid company ID"),
 });
 
 export const updateProductSchema = z.object({

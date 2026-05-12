@@ -13,41 +13,6 @@ import { Button } from "@/components/ui/button";
 import { Search, Mail, Phone, MapPin } from "lucide-react";
 import { useT } from "@/lib/lang";
 
-function mockCustomers(): Customer[] {
-  return [
-    {
-      id: "1",
-      name: "Acme Corporation",
-      email: "contact@acme.com",
-      phone: "+1 (555) 123-4567",
-      address: "123 Business Ave, New York, NY 10001",
-      taxId: "US123456789",
-      createdAt: new Date("2023-06-15"),
-      updatedAt: new Date("2024-01-10"),
-    },
-    {
-      id: "2",
-      name: "Tech Solutions Inc.",
-      email: "info@techsolutions.com",
-      phone: "+1 (555) 987-6543",
-      address: "456 Tech Blvd, San Francisco, CA 94102",
-      taxId: "US987654321",
-      createdAt: new Date("2023-08-20"),
-      updatedAt: new Date("2023-12-05"),
-    },
-    {
-      id: "3",
-      name: "Global Trade Ltd",
-      email: "sales@globaltrade.com",
-      phone: "+44 (20) 1234-5678",
-      address: "789 Commerce St, London EC1A 1BB",
-      taxId: "GB123456789",
-      createdAt: new Date("2023-11-01"),
-      updatedAt: new Date("2024-01-15"),
-    },
-  ];
-}
-
 export default function CustomersPage() {
   const t = useT();
   const queryClient = useQueryClient();
@@ -68,8 +33,8 @@ export default function CustomersPage() {
     staleTime: 1 * 60 * 1000,
   });
 
-  const displayCustomers = data?.data || mockCustomers();
-  const displayTotal = data?.total || 3;
+  const displayCustomers = data?.data || [];
+  const displayTotal = data?.total || 0;
 
   const deleteMutation = useMutation({
     mutationFn: (id: string) => salesService.deleteCustomer(id),

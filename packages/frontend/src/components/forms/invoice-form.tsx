@@ -331,7 +331,7 @@ export function InvoiceForm({ isOpen, onClose }: InvoiceFormProps) {
 
           <div className="grid grid-cols-3 gap-4">
             <div className="space-y-2">
-              <Label htmlFor="tax">{t("sales.tax")} ($)</Label>
+              <Label htmlFor="tax">{t("sales.tax")} (₲)</Label>
               <Input
                 id="tax"
                 type="number"
@@ -343,7 +343,7 @@ export function InvoiceForm({ isOpen, onClose }: InvoiceFormProps) {
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="discount">{t("sales.discount")} ($)</Label>
+              <Label htmlFor="discount">{t("sales.discount")} (₲)</Label>
               <Input
                 id="discount"
                 type="number"

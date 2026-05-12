@@ -30,10 +30,18 @@ export const salesService = {
     if (filters?.sortBy) params.append("sortBy", filters.sortBy);
     if (filters?.sortOrder) params.append("sortOrder", filters.sortOrder);
 
-    const response = await api.get<ApiResponse<PaginatedResponse<Customer>>>(
+    const response = await api.get<any>(
       `/customers?${params.toString()}`
     );
-    return response.data.data!;
+    return {
+      data: response.data.data || [],
+      total: response.data.pagination?.total || 0,
+      page: response.data.pagination?.page || 1,
+      limit: response.data.pagination?.limit || 10,
+      totalPages: response.data.pagination?.totalPages || 0,
+      hasNextPage: (response.data.pagination?.page || 1) < (response.data.pagination?.totalPages || 0),
+      hasPrevPage: (response.data.pagination?.page || 1) > 1,
+    };
   },
 
   async getCustomer(id: string): Promise<Customer> {
@@ -67,10 +75,18 @@ export const salesService = {
     if (filters?.sortBy) params.append("sortBy", filters.sortBy);
     if (filters?.sortOrder) params.append("sortOrder", filters.sortOrder);
 
-    const response = await api.get<ApiResponse<PaginatedResponse<Invoice>>>(
+    const response = await api.get<any>(
       `/invoices?${params.toString()}`
     );
-    return response.data.data!;
+    return {
+      data: response.data.data || [],
+      total: response.data.pagination?.total || 0,
+      page: response.data.pagination?.page || 1,
+      limit: response.data.pagination?.limit || 10,
+      totalPages: response.data.pagination?.totalPages || 0,
+      hasNextPage: (response.data.pagination?.page || 1) < (response.data.pagination?.totalPages || 0),
+      hasPrevPage: (response.data.pagination?.page || 1) > 1,
+    };
   },
 
   async getInvoice(id: string): Promise<Invoice> {

@@ -30,7 +30,7 @@ export class InventoryController {
   async createProduct(request: FastifyRequest, reply: FastifyReply): Promise<void> {
     const user = (request as AuthenticatedRequest).user;
     const body = createProductSchema.parse(request.body);
-    const result = await inventoryService.createProduct(user.tenantId, body);
+    const result = await inventoryService.createProduct(user.tenantId, user.companyId, body);
     sendSuccess(reply, result, "Product created", 201);
   }
 

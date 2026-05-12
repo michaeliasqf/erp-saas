@@ -30,72 +30,6 @@ const statusColors: Record<Invoice["status"], "default" | "secondary" | "success
   cancelled: "default",
 };
 
-function mockInvoices(): Invoice[] {
-  return [
-    {
-      id: "1",
-      invoiceNumber: "INV-2024-001",
-      customerId: "1",
-      customer: {
-        id: "1",
-        name: "Acme Corporation",
-        email: "contact@acme.com",
-        createdAt: new Date(),
-        updatedAt: new Date(),
-      },
-      status: "paid",
-      subtotal: 2500.0,
-      tax: 250.0,
-      discount: 0,
-      total: 2750.0,
-      createdAt: new Date("2024-01-15"),
-      updatedAt: new Date("2024-01-20"),
-      dueDate: new Date("2024-02-15"),
-      paidAt: new Date("2024-01-20"),
-    },
-    {
-      id: "2",
-      invoiceNumber: "INV-2024-002",
-      customerId: "2",
-      customer: {
-        id: "2",
-        name: "Tech Solutions Inc.",
-        email: "info@techsolutions.com",
-        createdAt: new Date(),
-        updatedAt: new Date(),
-      },
-      status: "pending",
-      subtotal: 1800.0,
-      tax: 180.0,
-      discount: 100.0,
-      total: 1880.0,
-      createdAt: new Date("2024-01-20"),
-      updatedAt: new Date("2024-01-20"),
-      dueDate: new Date("2024-02-20"),
-    },
-    {
-      id: "3",
-      invoiceNumber: "INV-2024-003",
-      customerId: "3",
-      customer: {
-        id: "3",
-        name: "Global Trade Ltd",
-        email: "sales@globaltrade.com",
-        createdAt: new Date(),
-        updatedAt: new Date(),
-      },
-      status: "overdue",
-      subtotal: 4200.0,
-      tax: 420.0,
-      discount: 0,
-      total: 4620.0,
-      createdAt: new Date("2023-12-01"),
-      updatedAt: new Date("2023-12-01"),
-      dueDate: new Date("2024-01-01"),
-    },
-  ];
-}
-
 export default function SalesPage() {
   const t = useT();
   const queryClient = useQueryClient();
@@ -117,8 +51,8 @@ export default function SalesPage() {
     staleTime: 1 * 60 * 1000,
   });
 
-  const displayInvoices = data?.data || mockInvoices();
-  const displayTotal = data?.total || 3;
+  const displayInvoices = data?.data || [];
+  const displayTotal = data?.total || 0;
 
   const updateStatusMutation = useMutation({
     mutationFn: ({ id, status }: { id: string; status: Invoice["status"] }) =>

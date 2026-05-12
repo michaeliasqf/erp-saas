@@ -28,72 +28,6 @@ const statusColors: Record<Purchase["status"], "default" | "secondary" | "succes
   cancelled: "default",
 };
 
-function mockPurchases(): Purchase[] {
-  return [
-    {
-      id: "1",
-      purchaseNumber: "PO-2024-001",
-      supplierId: "1",
-      supplier: {
-        id: "1",
-        name: "Global Supplies Co.",
-        email: "orders@globalsupplies.com",
-        createdAt: new Date(),
-        updatedAt: new Date(),
-      },
-      status: "received",
-      subtotal: 5000.0,
-      tax: 500.0,
-      discount: 0,
-      total: 5500.0,
-      createdAt: new Date("2024-01-10"),
-      updatedAt: new Date("2024-01-15"),
-      expectedDate: new Date("2024-01-20"),
-      receivedAt: new Date("2024-01-15"),
-    },
-    {
-      id: "2",
-      purchaseNumber: "PO-2024-002",
-      supplierId: "2",
-      supplier: {
-        id: "2",
-        name: "Tech Components Ltd",
-        email: "sales@techcomponents.com",
-        createdAt: new Date(),
-        updatedAt: new Date(),
-      },
-      status: "pending",
-      subtotal: 3200.0,
-      tax: 320.0,
-      discount: 150.0,
-      total: 3370.0,
-      createdAt: new Date("2024-01-22"),
-      updatedAt: new Date("2024-01-22"),
-      expectedDate: new Date("2024-02-05"),
-    },
-    {
-      id: "3",
-      purchaseNumber: "PO-2024-003",
-      supplierId: "3",
-      supplier: {
-        id: "3",
-        name: "Industrial Parts Inc.",
-        email: "info@industrialparts.com",
-        createdAt: new Date(),
-        updatedAt: new Date(),
-      },
-      status: "cancelled",
-      subtotal: 1800.0,
-      tax: 180.0,
-      discount: 0,
-      total: 1980.0,
-      createdAt: new Date("2023-12-15"),
-      updatedAt: new Date("2023-12-18"),
-      expectedDate: new Date("2024-01-01"),
-    },
-  ];
-}
-
 export default function PurchasesPage() {
   const t = useT();
   const [searchTerm, setSearchTerm] = useState("");
@@ -113,8 +47,8 @@ export default function PurchasesPage() {
     staleTime: 1 * 60 * 1000,
   });
 
-  const displayPurchases = data?.data || mockPurchases();
-  const displayTotal = data?.total || 3;
+  const displayPurchases = data?.data || [];
+  const displayTotal = data?.total || 0;
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();

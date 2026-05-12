@@ -72,40 +72,17 @@ function MetricCard({
   );
 }
 
-function mockMetrics() {
-  return {
-    totalSales: 125430,
-    totalPurchases: 87650,
-    totalProducts: 245,
-    totalCustomers: 128,
-    totalSuppliers: 32,
-    totalInvoices: 456,
-    totalPurchasesCount: 189,
-    salesThisMonth: 23450,
-    purchasesThisMonth: 15670,
-  };
-}
-
-function mockSalesTrend() {
-  return [
-    { month: "Jan", sales: 15000, purchases: 12000 },
-    { month: "Feb", sales: 18000, purchases: 14000 },
-    { month: "Mar", sales: 22000, purchases: 16000 },
-    { month: "Apr", sales: 19000, purchases: 15000 },
-    { month: "May", sales: 25000, purchases: 18000 },
-    { month: "Jun", sales: 23450, purchases: 15670 },
-  ];
-}
-
-function mockTopProducts() {
-  return [
-    { name: "Widget Pro", totalSold: 145, revenue: 43500 },
-    { name: "Gadget Plus", totalSold: 98, revenue: 29400 },
-    { name: "Tool Master", totalSold: 87, revenue: 26100 },
-    { name: "Device X", totalSold: 65, revenue: 19500 },
-    { name: "System One", totalSold: 43, revenue: 12900 },
-  ];
-}
+const defaultMetrics = {
+  totalSales: 0,
+  totalPurchases: 0,
+  totalProducts: 0,
+  totalCustomers: 0,
+  totalSuppliers: 0,
+  totalInvoices: 0,
+  totalPurchasesCount: 0,
+  salesThisMonth: 0,
+  purchasesThisMonth: 0,
+};
 
 export default function DashboardPage() {
   const t = useT();
@@ -130,9 +107,9 @@ export default function DashboardPage() {
     retry: 1,
   });
 
-  const displayMetrics = metrics || mockMetrics();
-  const displayTrend = salesTrend || mockSalesTrend();
-  const displayTopProducts = topProducts || mockTopProducts();
+  const displayMetrics = metrics || defaultMetrics;
+  const displayTrend = salesTrend || [];
+  const displayTopProducts = topProducts || [];
 
   return (
     <div className="space-y-6 animate-fade-in">

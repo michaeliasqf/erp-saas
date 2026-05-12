@@ -28,10 +28,18 @@ export const inventoryService = {
     if (filters?.sortBy) params.append("sortBy", filters.sortBy);
     if (filters?.sortOrder) params.append("sortOrder", filters.sortOrder);
 
-    const response = await api.get<ApiResponse<PaginatedResponse<Product>>>(
+    const response = await api.get<any>(
       `/products?${params.toString()}`
     );
-    return response.data.data!;
+    return {
+      data: response.data.data || [],
+      total: response.data.pagination?.total || 0,
+      page: response.data.pagination?.page || 1,
+      limit: response.data.pagination?.limit || 10,
+      totalPages: response.data.pagination?.totalPages || 0,
+      hasNextPage: (response.data.pagination?.page || 1) < (response.data.pagination?.totalPages || 0),
+      hasPrevPage: (response.data.pagination?.page || 1) > 1,
+    };
   },
 
   async getProduct(id: string): Promise<Product> {
@@ -40,12 +48,14 @@ export const inventoryService = {
   },
 
   async createProduct(data: Partial<Product>): Promise<Product> {
-    const response = await api.post<ApiResponse<Product>>("/products", data);
+    const { quantity, ...rest } = data;
+    const response = await api.post<any>("/products", { ...rest, currentStock: quantity });
     return response.data.data!;
   },
 
   async updateProduct(id: string, data: Partial<Product>): Promise<Product> {
-    const response = await api.put<ApiResponse<Product>>(`/products/${id}`, data);
+    const { quantity, ...rest } = data;
+    const response = await api.put<any>(`/products/${id}`, { ...rest, currentStock: quantity });
     return response.data.data!;
   },
 

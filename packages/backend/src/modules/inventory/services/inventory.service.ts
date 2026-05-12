@@ -13,6 +13,12 @@ import { NotFoundError, ConflictError, ValidationError } from "../../../common/u
 
 export class InventoryService {
   // --- Products ---
+  private mapProduct(product: any) {
+    if (!product) return product;
+    const { currentStock, ...rest } = product;
+    return { ...rest, quantity: currentStock };
+  }
+
   async listProducts(tenantId: string, companyId: string, params: ListProductsInput) {
     const { page, limit, sortBy, sortOrder, search, categoryId, lowStock } = params;
     const skip = (page - 1) * limit;
@@ -57,7 +63,7 @@ export class InventoryService {
     ]);
 
     return {
-      items,
+      items: items.map(this.mapProduct),
       total,
       page,
       limit,
@@ -75,14 +81,14 @@ export class InventoryService {
       throw new NotFoundError("Product not found");
     }
 
-    return product;
+    return this.mapProduct(product);
   }
 
-  async createProduct(tenantId: string, dto: CreateProductInput) {
+  async createProduct(tenantId: string, companyId: string, dto: CreateProductInput) {
     const existing = await prisma.product.findFirst({
       where: {
         tenantId,
-        companyId: dto.companyId,
+        companyId,
         sku: dto.sku,
         deletedAt: null,
       },
@@ -96,7 +102,7 @@ export class InventoryService {
       data: {
         id: uuid(),
         tenantId,
-        companyId: dto.companyId,
+        companyId,
         categoryId: dto.categoryId || null,
         name: dto.name,
         sku: dto.sku,
@@ -110,7 +116,7 @@ export class InventoryService {
       include: { category: { select: { id: true, name: true } } },
     });
 
-    return product;
+    return this.mapProduct(product);
   }
 
   async updateProduct(id: string, tenantId: string, dto: UpdateProductInput) {
@@ -154,7 +160,7 @@ export class InventoryService {
       include: { category: { select: { id: true, name: true } } },
     });
 
-    return updated;
+    return this.mapProduct(updated);
   }
 
   async softDeleteProduct(id: string, tenantId: string): Promise<void> {

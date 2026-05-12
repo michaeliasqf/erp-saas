@@ -21,29 +21,6 @@ import {
 import { Search, Edit, Trash2, Plus, Loader2 } from "lucide-react";
 import { useT } from "@/lib/lang";
 
-function mockCategories(): Category[] {
-  return [
-    {
-      id: "00000000-0000-0000-0000-000000000001",
-      name: "Electrónicos",
-      createdAt: new Date(),
-      updatedAt: new Date(),
-    },
-    {
-      id: "00000000-0000-0000-0000-000000000002",
-      name: "Herramientas",
-      createdAt: new Date(),
-      updatedAt: new Date(),
-    },
-    {
-      id: "00000000-0000-0000-0000-000000000003",
-      name: "Oficina",
-      createdAt: new Date(),
-      updatedAt: new Date(),
-    },
-  ];
-}
-
 export default function CategoriesPage() {
   const t = useT();
   const queryClient = useQueryClient();
@@ -66,8 +43,8 @@ export default function CategoriesPage() {
     staleTime: 1 * 60 * 1000,
   });
 
-  const displayCategories = data?.data || mockCategories();
-  const displayTotal = data?.total || 3;
+  const displayCategories = data?.data || [];
+  const displayTotal = data?.total || 0;
 
   const createMutation = useMutation({
     mutationFn: (data: Partial<Category>) => inventoryService.createCategory(data),

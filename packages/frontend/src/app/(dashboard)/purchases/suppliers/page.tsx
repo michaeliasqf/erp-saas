@@ -21,44 +21,6 @@ import {
 import { useT } from "@/lib/lang";
 import { Search, Edit, Trash2, Plus, Loader2, Mail, Phone, User } from "lucide-react";
 
-function mockSuppliers(): Supplier[] {
-  return [
-    {
-      id: "1",
-      name: "Global Supplies Co.",
-      email: "orders@globalsupplies.com",
-      phone: "+1 (555) 111-2222",
-      address: "100 Supply Chain Dr, Chicago, IL 60601",
-      taxId: "US112233445",
-      contactName: "John Smith",
-      createdAt: new Date("2023-03-10"),
-      updatedAt: new Date("2024-01-05"),
-    },
-    {
-      id: "2",
-      name: "Tech Components Ltd",
-      email: "sales@techcomponents.com",
-      phone: "+1 (555) 333-4444",
-      address: "200 Electronics Way, Austin, TX 78701",
-      taxId: "US554433221",
-      contactName: "Sarah Johnson",
-      createdAt: new Date("2023-05-20"),
-      updatedAt: new Date("2023-12-15"),
-    },
-    {
-      id: "3",
-      name: "Industrial Parts Inc.",
-      email: "info@industrialparts.com",
-      phone: "+1 (555) 555-6666",
-      address: "300 Factory Rd, Detroit, MI 48201",
-      taxId: "US998877665",
-      contactName: "Mike Wilson",
-      createdAt: new Date("2023-09-01"),
-      updatedAt: new Date("2024-01-10"),
-    },
-  ];
-}
-
 export default function SuppliersPage() {
   const t = useT();
   const queryClient = useQueryClient();
@@ -88,8 +50,8 @@ export default function SuppliersPage() {
     staleTime: 1 * 60 * 1000,
   });
 
-  const displaySuppliers = data?.data || mockSuppliers();
-  const displayTotal = data?.total || 3;
+  const displaySuppliers = data?.data || [];
+  const displayTotal = data?.total || 0;
 
   const createMutation = useMutation({
     mutationFn: (data: Partial<Supplier>) => purchasesService.createSupplier(data),

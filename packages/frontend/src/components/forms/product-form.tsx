@@ -237,7 +237,7 @@ export function ProductForm({ isOpen, onClose, product }: ProductFormProps) {
 
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label htmlFor="price">{t("inventory.price")} ($) *</Label>
+              <Label htmlFor="price">{t("inventory.price")} (₲) *</Label>
               <Input
                 id="price"
                 type="number"
@@ -251,7 +251,7 @@ export function ProductForm({ isOpen, onClose, product }: ProductFormProps) {
               {errors.price && <p className="text-sm text-red-500">{errors.price}</p>}
             </div>
             <div className="space-y-2">
-              <Label htmlFor="cost">{t("inventory.cost")} ($) *</Label>
+              <Label htmlFor="cost">{t("inventory.cost")} (₲) *</Label>
               <Input
                 id="cost"
                 type="number"
