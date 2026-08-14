@@ -146,6 +146,7 @@ export const es = {
     allStatus: "Todos los Estados",
     draft: "Borrador",
     pending: "Pendiente",
+    issued: "Emitida",
     paid: "Pagada",
     overdue: "Vencida",
     cancelled: "Cancelada",

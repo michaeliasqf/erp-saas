@@ -5,6 +5,7 @@ import { useQueryClient, useMutation } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Customer, Product } from "@/types";
 import { salesService } from "@/services/sales.service";
+import { buildInvoicePayload, CreateInvoicePayload } from "@/services/invoice-payload";
 import { inventoryService } from "@/services/inventory.service";
 import { formatCurrency } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -158,7 +159,7 @@ export function InvoiceForm({ isOpen, onClose }: InvoiceFormProps) {
   };
 
   const createMutation = useMutation({
-    mutationFn: (data: any) => salesService.createInvoice(data),
+    mutationFn: (data: CreateInvoicePayload) => salesService.createInvoice(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["invoices"] });
       toast.success(t("sales.invoiceCreated"));
@@ -174,19 +175,18 @@ export function InvoiceForm({ isOpen, onClose }: InvoiceFormProps) {
 
     if (!validate()) return;
 
-    const data = {
+    const data = buildInvoicePayload({
       customerId: formData.customerId,
-      notes: formData.notes || undefined,
-      dueDate: formData.dueDate ? new Date(formData.dueDate) : undefined,
+      notes: formData.notes,
+      dueDate: formData.dueDate,
       tax: parseFloat(formData.tax) || 0,
       discount: parseFloat(formData.discount) || 0,
-      status: "draft" as const,
       lineItems: lineItems.map((item) => ({
         productId: item.productId,
         quantity: item.quantity,
         unitPrice: item.unitPrice,
       })),
-    };
+    });
 
     createMutation.mutate(data);
   };

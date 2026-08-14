@@ -1,5 +1,27 @@
 import api from "@/lib/api";
 import { Customer, Invoice, PaginatedResponse, ApiResponse } from "@/types";
+import { CreateInvoicePayload } from "./invoice-payload";
+
+function mapInvoice(raw: any): Invoice {
+  return {
+    ...raw,
+    invoiceNumber: raw.number,
+    status: String(raw.status).toLowerCase() as Invoice["status"],
+    subtotal: Number(raw.subtotal),
+    tax: Number(raw.tax),
+    discount: Number(raw.discount),
+    total: Number(raw.total),
+    dueDate: raw.dueDate ? new Date(raw.dueDate) : undefined,
+    paidAt: raw.paidAt ? new Date(raw.paidAt) : undefined,
+    createdAt: new Date(raw.createdAt),
+    updatedAt: new Date(raw.updatedAt),
+    lineItems: (raw.items || []).map((item: any) => ({
+      ...item,
+      unitPrice: Number(item.unitPrice),
+      total: Number(item.subtotal),
+    })),
+  };
+}
 
 export interface CustomerFilters {
   page?: number;
@@ -68,7 +90,7 @@ export const salesService = {
     if (filters?.page) params.append("page", filters.page.toString());
     if (filters?.limit) params.append("limit", filters.limit.toString());
     if (filters?.search) params.append("search", filters.search);
-    if (filters?.status) params.append("status", filters.status);
+    if (filters?.status) params.append("status", filters.status.toUpperCase());
     if (filters?.customerId) params.append("customerId", filters.customerId);
     if (filters?.dateFrom) params.append("dateFrom", filters.dateFrom);
     if (filters?.dateTo) params.append("dateTo", filters.dateTo);
@@ -79,7 +101,7 @@ export const salesService = {
       `/invoices?${params.toString()}`
     );
     return {
-      data: response.data.data || [],
+      data: (response.data.data || []).map(mapInvoice),
       total: response.data.pagination?.total || 0,
       page: response.data.pagination?.page || 1,
       limit: response.data.pagination?.limit || 10,
@@ -91,17 +113,17 @@ export const salesService = {
 
   async getInvoice(id: string): Promise<Invoice> {
     const response = await api.get<ApiResponse<Invoice>>(`/invoices/${id}`);
-    return response.data.data!;
+    return mapInvoice(response.data.data!);
   },
 
-  async createInvoice(data: Partial<Invoice> & { lineItems: any[] }): Promise<Invoice> {
+  async createInvoice(data: CreateInvoicePayload): Promise<Invoice> {
     const response = await api.post<ApiResponse<Invoice>>("/invoices", data);
-    return response.data.data!;
+    return mapInvoice(response.data.data!);
   },
 
   async updateInvoice(id: string, data: Partial<Invoice>): Promise<Invoice> {
     const response = await api.put<ApiResponse<Invoice>>(`/invoices/${id}`, data);
-    return response.data.data!;
+    return mapInvoice(response.data.data!);
   },
 
   async deleteInvoice(id: string): Promise<void> {
@@ -109,7 +131,7 @@ export const salesService = {
   },
 
   async updateInvoiceStatus(id: string, status: Invoice["status"]): Promise<Invoice> {
-    const response = await api.put<ApiResponse<Invoice>>(`/invoices/${id}/status`, { status });
-    return response.data.data!;
+    const response = await api.patch<ApiResponse<Invoice>>(`/invoices/${id}/status`, { status: status.toUpperCase() });
+    return mapInvoice(response.data.data!);
   },
 };

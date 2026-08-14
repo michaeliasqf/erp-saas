@@ -24,9 +24,8 @@ import { useT } from "@/lib/lang";
 
 const statusColors: Record<Invoice["status"], "default" | "secondary" | "success" | "warning" | "destructive"> = {
   draft: "secondary",
-  pending: "warning",
+  issued: "warning",
   paid: "success",
-  overdue: "destructive",
   cancelled: "default",
 };
 
@@ -154,9 +153,8 @@ export default function SalesPage() {
           <SelectContent>
             <SelectItem value="all">{t("sales.allStatus")}</SelectItem>
             <SelectItem value="draft">{t("sales.draft")}</SelectItem>
-            <SelectItem value="pending">{t("sales.pending")}</SelectItem>
+            <SelectItem value="issued">{t("sales.issued")}</SelectItem>
             <SelectItem value="paid">{t("sales.paid")}</SelectItem>
-            <SelectItem value="overdue">{t("sales.overdue")}</SelectItem>
             <SelectItem value="cancelled">{t("sales.cancelled")}</SelectItem>
           </SelectContent>
         </Select>

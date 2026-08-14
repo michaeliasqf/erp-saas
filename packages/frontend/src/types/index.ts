@@ -73,7 +73,7 @@ export interface Invoice {
   invoiceNumber: string;
   customerId: string;
   customer?: Customer;
-  status: "draft" | "pending" | "paid" | "overdue" | "cancelled";
+  status: "draft" | "issued" | "paid" | "cancelled";
   subtotal: number;
   tax: number;
   discount: number;
