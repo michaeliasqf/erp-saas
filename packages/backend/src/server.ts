@@ -23,6 +23,9 @@ async function bootstrap(): Promise<void> {
   await fastify.register(cors, {
     origin: CORS_ORIGIN,
     credentials: true,
+    // El frontend usa estos métodos para editar, cambiar estados y eliminar.
+    // Declararlos evita que el navegador bloquee la petición CORS preflight.
+    methods: ["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
   });
 
   await fastify.register(helmet, {

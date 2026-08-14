@@ -162,6 +162,8 @@ export function InvoiceForm({ isOpen, onClose }: InvoiceFormProps) {
     mutationFn: (data: CreateInvoicePayload) => salesService.createInvoice(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["invoices"] });
+      // La factura afecta contadores, ventas y productos más vendidos.
+      queryClient.invalidateQueries({ queryKey: ["dashboard"] });
       toast.success(t("sales.invoiceCreated"));
       onClose();
     },

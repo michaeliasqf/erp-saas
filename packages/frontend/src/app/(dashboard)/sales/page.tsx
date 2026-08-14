@@ -21,6 +21,10 @@ import {
 } from "@/components/ui/select";
 import { Search, Plus } from "lucide-react";
 import { useT } from "@/lib/lang";
+import {
+  Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle,
+} from "@/components/ui/dialog";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
 const statusColors: Record<Invoice["status"], "default" | "secondary" | "success" | "warning" | "destructive"> = {
   draft: "secondary",
@@ -35,6 +39,13 @@ export default function SalesPage() {
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("");
   const [isFormOpen, setIsFormOpen] = useState(false);
+  const [selectedInvoiceId, setSelectedInvoiceId] = useState<string | null>(null);
+
+  const { data: selectedInvoice, isLoading: isLoadingInvoice } = useQuery({
+    queryKey: ["invoices", "detail", selectedInvoiceId],
+    queryFn: () => salesService.getInvoice(selectedInvoiceId!),
+    enabled: Boolean(selectedInvoiceId),
+  });
 
   const pagination = usePagination(1, 10);
 
@@ -58,6 +69,7 @@ export default function SalesPage() {
       salesService.updateInvoiceStatus(id, status),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["invoices"] });
+      queryClient.invalidateQueries({ queryKey: ["dashboard"] });
       toast.success(t("sales.invoiceStatusUpdated"));
     },
     onError: (error: any) => {
@@ -77,7 +89,16 @@ export default function SalesPage() {
   };
 
   const handleView = (invoice: Invoice) => {
-    toast.info(t("sales.viewingInvoice") + " " + invoice.invoiceNumber);
+    setSelectedInvoiceId(invoice.id);
+  };
+
+  const changeStatus = (status: Invoice["status"]) => {
+    if (!selectedInvoice) return;
+    updateStatusMutation.mutate({ id: selectedInvoice.id, status }, {
+      onSuccess: (updated) => queryClient.setQueryData(
+        ["invoices", "detail", selectedInvoice.id], updated
+      ),
+    });
   };
 
   const columns: Column<Invoice>[] = [
@@ -182,6 +203,47 @@ export default function SalesPage() {
       />
 
       <InvoiceForm isOpen={isFormOpen} onClose={() => setIsFormOpen(false)} />
+
+      <Dialog open={Boolean(selectedInvoiceId)} onOpenChange={(open) => !open && setSelectedInvoiceId(null)}>
+        <DialogContent className="sm:max-w-[760px] max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>{selectedInvoice?.invoiceNumber || "Cargando factura..."}</DialogTitle>
+            <DialogDescription>
+              {selectedInvoice ? `${selectedInvoice.customer?.name || "Cliente"} · ${formatDate(selectedInvoice.createdAt)}` : "Consultando los datos completos"}
+            </DialogDescription>
+          </DialogHeader>
+          {isLoadingInvoice || !selectedInvoice ? (
+            <div className="py-10 text-center text-muted-foreground">Cargando...</div>
+          ) : (
+            <div className="space-y-5">
+              <div className="flex items-center justify-between rounded-lg border p-4">
+                <div><p className="text-sm text-muted-foreground">Estado</p><Badge variant={statusColors[selectedInvoice.status]}>{selectedInvoice.status.toUpperCase()}</Badge></div>
+                <div className="text-right"><p className="text-sm text-muted-foreground">Total</p><p className="text-2xl font-bold">{formatCurrency(selectedInvoice.total)}</p></div>
+              </div>
+              <div className="rounded-lg border overflow-hidden">
+                <Table>
+                  <TableHeader><TableRow><TableHead>Producto</TableHead><TableHead>Cantidad</TableHead><TableHead>Precio</TableHead><TableHead className="text-right">Subtotal</TableHead></TableRow></TableHeader>
+                  <TableBody>{selectedInvoice.lineItems?.map((item) => (
+                    <TableRow key={item.id}><TableCell>{item.product?.name || item.productId}</TableCell><TableCell>{item.quantity}</TableCell><TableCell>{formatCurrency(item.unitPrice)}</TableCell><TableCell className="text-right">{formatCurrency(item.total)}</TableCell></TableRow>
+                  ))}</TableBody>
+                </Table>
+              </div>
+              <div className="ml-auto max-w-xs space-y-1 text-sm">
+                <div className="flex justify-between"><span>Subtotal</span><span>{formatCurrency(selectedInvoice.subtotal)}</span></div>
+                <div className="flex justify-between"><span>Impuesto</span><span>{formatCurrency(selectedInvoice.tax)}</span></div>
+                <div className="flex justify-between"><span>Descuento</span><span>-{formatCurrency(selectedInvoice.discount)}</span></div>
+              </div>
+              {selectedInvoice.notes && <div><p className="text-sm font-medium">Notas</p><p className="text-sm text-muted-foreground">{selectedInvoice.notes}</p></div>}
+            </div>
+          )}
+          <DialogFooter className="gap-2">
+            {selectedInvoice?.status === "draft" && <Button onClick={() => changeStatus("issued")} disabled={updateStatusMutation.isPending}>Emitir factura</Button>}
+            {selectedInvoice?.status === "issued" && <Button onClick={() => changeStatus("paid")} disabled={updateStatusMutation.isPending}>Marcar pagada</Button>}
+            {(selectedInvoice?.status === "draft" || selectedInvoice?.status === "issued") && <Button variant="destructive" onClick={() => changeStatus("cancelled")} disabled={updateStatusMutation.isPending}>Cancelar factura</Button>}
+            <Button variant="outline" onClick={() => setSelectedInvoiceId(null)}>Cerrar</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
