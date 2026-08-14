@@ -41,7 +41,7 @@ api.interceptors.response.use(
             { refreshToken }
           );
           
-          const { token: newToken, refreshToken: newRefreshToken } = response.data.data;
+          const { accessToken: newToken, refreshToken: newRefreshToken } = response.data.data.tokens;
           
           useAuthStore.getState().setToken(newToken, newRefreshToken);
           

@@ -19,7 +19,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { useT } from "@/lib/lang";
-import { Search, Eye, Plus } from "lucide-react";
+import { Search, Plus } from "lucide-react";
 
 const statusColors: Record<Purchase["status"], "default" | "secondary" | "success" | "warning" | "destructive"> = {
   draft: "secondary",

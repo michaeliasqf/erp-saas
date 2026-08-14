@@ -298,6 +298,7 @@ export class SalesService {
   async updateInvoiceStatus(id: string, tenantId: string, companyId: string, dto: UpdateInvoiceStatusInput) {
     const invoice = await prisma.invoice.findFirst({
       where: { id, tenantId, companyId, deletedAt: null },
+      include: { items: true },
     });
 
     if (!invoice) {
@@ -328,13 +329,33 @@ export class SalesService {
       }
     }
 
-    const updated = await prisma.invoice.update({
-      where: { id },
-      data: updateData as any,
-      include: {
-        customer: { select: { id: true, name: true } },
-        items: { include: { product: { select: { id: true, name: true, sku: true } } } },
-      },
+    const updated = await prisma.$transaction(async (tx) => {
+      if (dto.status === "ISSUED") {
+        for (const item of invoice.items) {
+          const product = await tx.product.findFirst({ where: { id: item.productId, tenantId, companyId, deletedAt: null } });
+          if (!product || product.currentStock < item.quantity) {
+            throw new ValidationError(`Insufficient stock for product ${item.productId}`);
+          }
+          await tx.product.update({ where: { id: item.productId }, data: { currentStock: { decrement: item.quantity } } });
+          await tx.stockMovement.create({ data: {
+            id: uuid(), tenantId, companyId, productId: item.productId, type: "OUT",
+            quantity: item.quantity, reference: invoice.number, notes: "Automatic movement when invoice was issued",
+          } });
+        }
+      }
+      if (dto.status === "CANCELLED" && invoice.status === "ISSUED") {
+        for (const item of invoice.items) {
+          await tx.product.update({ where: { id: item.productId }, data: { currentStock: { increment: item.quantity } } });
+          await tx.stockMovement.create({ data: {
+            id: uuid(), tenantId, companyId, productId: item.productId, type: "IN",
+            quantity: item.quantity, reference: `${invoice.number}-CANCELLED`, notes: "Automatic stock restoration after invoice cancellation",
+          } });
+        }
+      }
+      return tx.invoice.update({
+        where: { id }, data: updateData as any,
+        include: { customer: { select: { id: true, name: true } }, items: { include: { product: { select: { id: true, name: true, sku: true } } } } },
+      });
     });
 
     return updated;

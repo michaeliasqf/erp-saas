@@ -19,7 +19,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Search, Eye, Plus } from "lucide-react";
+import { Search, Plus } from "lucide-react";
 import { useT } from "@/lib/lang";
 
 const statusColors: Record<Invoice["status"], "default" | "secondary" | "success" | "warning" | "destructive"> = {

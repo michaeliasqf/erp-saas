@@ -62,9 +62,15 @@ async def reports_health():
 
 @router.get("/download/{filename:path}")
 async def download_report(filename: str):
-    file_path = REPORTS_STORAGE_PATH / filename
+    storage_root = REPORTS_STORAGE_PATH.resolve()
+    file_path = (storage_root / filename).resolve()
 
-    if not file_path.exists():
+    # Impide que secuencias como "../" permitan descargar archivos ajenos
+    # al directorio administrado por el servicio de reportes.
+    if storage_root not in file_path.parents:
+        raise HTTPException(status_code=400, detail="Invalid file path")
+
+    if not file_path.is_file():
         raise HTTPException(status_code=404, detail="File not found")
 
     return FileResponse(

@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useQueryClient, useMutation } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { Invoice, Customer, Product, InvoiceLineItem } from "@/types";
+import { Customer, Product } from "@/types";
 import { salesService } from "@/services/sales.service";
 import { inventoryService } from "@/services/inventory.service";
 import { formatCurrency } from "@/lib/utils";

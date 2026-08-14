@@ -1,19 +1,19 @@
 # ERP SaaS
 
-Sistema ERP modular, multiempresa (multi-tenant) preparado para producción.
+Sistema ERP modular y multiempresa (multi-tenant), ejecutable localmente con Docker.
 
 ## Stack Tecnológico
 
 | Capa | Tecnología |
 |------|-----------|
-| Frontend | Next.js 15, React 19, TypeScript, TailwindCSS, shadcn/ui |
+| Frontend | Next.js 16, React 19, TypeScript, TailwindCSS, shadcn/ui |
 | Estado | Zustand, TanStack Query |
 | Backend | Node.js, Fastify, TypeScript, Prisma ORM |
 | Microservicios | Python FastAPI (reportes, PDFs, IA) |
 | Base de datos | PostgreSQL 16 |
-| Cache / Colas | Redis 7, BullMQ |
+| Cache | Redis 7 |
 | Autenticación | JWT + Refresh Token + RBAC |
-| Infraestructura | Docker, Docker Compose, preparado para K8s |
+| Infraestructura | Docker y Docker Compose |
 
 ## Estructura del proyecto
 
@@ -182,33 +182,57 @@ El aislamiento entre empresas es **lógico** (por fila):
 
 ```bash
 # 1. Clonar
-git clone <repo> && cd erp-saas
+git clone https://github.com/michaeliasqf/erp-saas.git
+cd erp-saas
 
 # 2. Variables de entorno
 cp .env.example .env
 
-# 3. Iniciar con Docker
-cd docker
-docker-compose up -d
-
-# 4. Migrar base de datos
-cd ../packages/backend
-npx prisma migrate dev
-npx prisma db seed
-
-# 5. Desarrollo local
-# Terminal 1 - Backend
-cd packages/backend
-npm run dev
-
-# Terminal 2 - Frontend
-cd packages/frontend
-npm run dev
+# 3. Iniciar todo el ERP (requiere Docker Desktop)
+docker compose -f docker/docker-compose.yml up --build -d
 ```
+
+Al iniciar, el backend aplica las migraciones y carga el usuario de demostración
+automáticamente. Después abre:
+
+- Aplicación: http://localhost:3000
+- API/Swagger: http://localhost:4000/docs
+- Servicio de reportes: http://localhost:8000/docs
+
+Para detener los servicios sin borrar los datos:
+
+```bash
+docker compose -f docker/docker-compose.yml down
+```
+
+## Desarrollo y verificación
+
+Requiere Node.js 22 o superior y PostgreSQL/Redis (pueden ejecutarse con Docker).
+
+```bash
+npm ci
+npm run db:migrate
+npm run db:seed
+npm run check
+```
+
+Con el backend ejecutándose en el puerto 4000, la prueba funcional completa se
+ejecuta así:
+
+```bash
+npm run test:smoke
+```
+
+Esta prueba recorre login, creación de producto/cliente/proveedor, emisión y
+cancelación de factura, recepción de compra, actualización transaccional de stock
+y dashboard.
 
 ## Seed por defecto
 
 - Admin: `admin@erp.com` / `Admin123!`
+
+Estas credenciales son únicamente para desarrollo. Antes de publicar el sistema,
+cambia las claves JWT y la contraseña inicial en tu archivo `.env`.
 
 ## Decisiones arquitectónicas
 

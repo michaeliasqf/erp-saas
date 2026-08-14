@@ -19,7 +19,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { useT } from "@/lib/lang";
-import { Search, Edit, Trash2, Plus, Loader2, Mail, Phone, User } from "lucide-react";
+import { Search, Plus, Loader2, Mail, Phone, User } from "lucide-react";
 
 export default function SuppliersPage() {
   const t = useT();

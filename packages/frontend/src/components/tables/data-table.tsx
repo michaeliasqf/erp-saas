@@ -17,7 +17,6 @@ import {
   ChevronsLeft,
   ChevronsRight,
   ArrowUpDown,
-  MoreHorizontal,
   Plus,
 } from "lucide-react";
 import { cn } from "@/lib/utils";

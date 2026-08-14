@@ -1,5 +1,5 @@
 # Stage 1: Build
-FROM node:20-alpine AS builder
+FROM node:22-alpine AS builder
 
 WORKDIR /app
 
@@ -7,13 +7,15 @@ COPY package*.json ./
 RUN npm install
 
 COPY tsconfig.json next.config.* postcss.config.js tailwind.config.ts ./
-COPY public ./public
 COPY src ./src
+
+ARG NEXT_PUBLIC_API_URL=http://localhost:4000/api/v1
+ENV NEXT_PUBLIC_API_URL=${NEXT_PUBLIC_API_URL}
 
 RUN npm run build
 
 # Stage 2: Production
-FROM node:20-alpine
+FROM node:22-alpine
 
 WORKDIR /app
 
@@ -21,7 +23,6 @@ RUN addgroup --system --gid 1001 nodejs && \
     adduser --system --uid 1001 nextuser
 
 COPY --from=builder --chown=nextuser:nodejs /app/.next ./.next
-COPY --from=builder --chown=nextuser:nodejs /app/public ./public
 COPY --from=builder --chown=nextuser:nodejs /app/package*.json ./
 COPY --from=builder --chown=nextuser:nodejs /app/node_modules ./node_modules
 COPY --from=builder --chown=nextuser:nodejs /app/next.config.* ./

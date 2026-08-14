@@ -1,4 +1,4 @@
-import Fastify from "fastify";
+import Fastify, { FastifyError } from "fastify";
 import cors from "@fastify/cors";
 import helmet from "@fastify/helmet";
 import rateLimit from "@fastify/rate-limit";
@@ -74,17 +74,19 @@ async function bootstrap(): Promise<void> {
       return;
     }
 
-    if (error.validation) {
+    const fastifyError = error as FastifyError;
+
+    if (fastifyError.validation) {
       reply.status(400).send({
         success: false,
         message: "Validation error",
-        error: error.message,
-        validation: error.validation,
+        error: fastifyError.message,
+        validation: fastifyError.validation,
       });
       return;
     }
 
-    if (error.statusCode === 429) {
+    if (fastifyError.statusCode === 429) {
       reply.status(429).send({
         success: false,
         message: "Too many requests, please try again later",

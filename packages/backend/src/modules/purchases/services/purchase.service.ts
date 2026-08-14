@@ -294,6 +294,7 @@ export class PurchaseService {
   async updatePurchaseStatus(id: string, tenantId: string, companyId: string, dto: UpdatePurchaseStatusInput) {
     const purchase = await prisma.purchase.findFirst({
       where: { id, tenantId, companyId, deletedAt: null },
+      include: { items: true },
     });
 
     if (!purchase) {
@@ -324,13 +325,20 @@ export class PurchaseService {
       updateData.orderedAt = new Date();
     }
 
-    const updated = await prisma.purchase.update({
-      where: { id },
-      data: updateData as any,
-      include: {
-        supplier: { select: { id: true, name: true } },
-        items: { include: { product: { select: { id: true, name: true, sku: true } } } },
-      },
+    const updated = await prisma.$transaction(async (tx) => {
+      if (dto.status === "RECEIVED") {
+        for (const item of purchase.items) {
+          await tx.product.update({ where: { id: item.productId }, data: { currentStock: { increment: item.quantity } } });
+          await tx.stockMovement.create({ data: {
+            id: uuid(), tenantId, companyId, productId: item.productId, type: "IN",
+            quantity: item.quantity, reference: purchase.number, notes: "Automatic movement when purchase was received",
+          } });
+        }
+      }
+      return tx.purchase.update({
+        where: { id }, data: updateData as any,
+        include: { supplier: { select: { id: true, name: true } }, items: { include: { product: { select: { id: true, name: true, sku: true } } } } },
+      });
     });
 
     return updated;

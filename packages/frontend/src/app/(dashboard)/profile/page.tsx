@@ -6,8 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
-import { User, Mail, Shield, Calendar } from "lucide-react";
+import { Mail, Shield, Calendar } from "lucide-react";
 import { formatDate } from "@/lib/utils";
 
 export default function ProfilePage() {

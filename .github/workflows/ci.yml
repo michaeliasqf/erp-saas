@@ -2,67 +2,51 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [master, main]
   pull_request:
-    branches: [main]
-
-env:
-  NODE_VERSION: "20"
+    branches: [master, main]
 
 jobs:
-  lint:
-    name: Lint
+  verify:
     runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        workspace: [backend, frontend]
-    defaults:
-      run:
-        working-directory: packages/${{ matrix.workspace }}
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: erp
+          POSTGRES_PASSWORD: erp123
+          POSTGRES_DB: erp_saas
+        ports: ["5433:5432"]
+        options: >-
+          --health-cmd "pg_isready -U erp -d erp_saas"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+      redis:
+        image: redis:7-alpine
+        ports: ["6379:6379"]
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgresql://erp:erp123@localhost:5433/erp_saas?schema=public
+      REDIS_URL: redis://localhost:6379
+      JWT_SECRET: ci-access-secret-at-least-32-characters
+      JWT_REFRESH_SECRET: ci-refresh-secret-at-least-32-characters
+      NODE_ENV: test
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
-          node-version: ${{ env.NODE_VERSION }}
-          cache: "npm"
-          cache-dependency-path: packages/${{ matrix.workspace }}/package-lock.json
+          node-version: "22"
+          cache: npm
       - run: npm ci
-      - run: npm run lint
-
-  test:
-    name: Test
-    runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        workspace: [backend, frontend]
-    defaults:
-      run:
-        working-directory: packages/${{ matrix.workspace }}
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: ${{ env.NODE_VERSION }}
-          cache: "npm"
-          cache-dependency-path: packages/${{ matrix.workspace }}/package-lock.json
-      - run: npm ci
-      - run: npm test
-
-  build:
-    name: Build
-    runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        workspace: [backend, frontend]
-    defaults:
-      run:
-        working-directory: packages/${{ matrix.workspace }}
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: ${{ env.NODE_VERSION }}
-          cache: "npm"
-          cache-dependency-path: packages/${{ matrix.workspace }}/package-lock.json
-      - run: npm ci
-      - run: npm run build
+      - run: npm run db:migrate
+      - run: npm run db:seed
+      - run: npm run check
+      - name: Start API
+        run: npm run start --workspace=@erp/backend > /tmp/erp-api.log 2>&1 &
+      - name: Wait for API
+        run: timeout 30s bash -c 'until curl --fail --silent http://localhost:4000/health; do sleep 1; done'
+      - run: npm run test:smoke
+      - name: Show API logs after a failure
+        if: failure()
+        run: cat /tmp/erp-api.log

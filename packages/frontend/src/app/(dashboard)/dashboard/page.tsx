@@ -14,12 +14,10 @@ import {
   Cell,
 } from "recharts";
 import {
-  LayoutDashboard,
   DollarSign,
   ShoppingCart,
   Package,
   Users,
-  TrendingUp,
   Loader2,
   ArrowUpRight,
 } from "lucide-react";

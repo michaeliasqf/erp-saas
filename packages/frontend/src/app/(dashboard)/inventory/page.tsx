@@ -12,7 +12,7 @@ import { ProductForm } from "@/components/forms/product-form";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Search, Edit, Trash2, Plus } from "lucide-react";
+import { Search, Plus } from "lucide-react";
 import { useT } from "@/lib/lang";
 
 export default function InventoryPage() {
